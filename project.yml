@@ -1,0 +1,52 @@
+name: Namaste
+options:
+  bundleIdPrefix: com.arunchaitanya
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: "-"
+    ENABLE_HARDENED_RUNTIME: YES
+    PRODUCT_NAME: Namaste
+
+targets:
+  Namaste:
+    type: application
+    platform: macOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: Namaste
+    resources:
+      - path: Namaste/Resources
+        optional: true
+    info:
+      path: Namaste/Info.plist
+      properties:
+        CFBundleName: Namaste
+        CFBundleDisplayName: Namaste
+        CFBundleIdentifier: com.arunchaitanya.Namaste
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        LSUIElement: true
+        LSMinimumSystemVersion: "15.0"
+        NSAppleEventsUsageDescription: "Namaste uses AppleScript to focus the Terminal window that was running Claude Code when you click a notification."
+        NSHumanReadableCopyright: "Copyright © 2026 Arun Chaitanya. Apache License 2.0."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.arunchaitanya.Namaste
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: Namaste/Info.plist
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+    dependencies:
+      - sdk: Network.framework
+      - sdk: UserNotifications.framework
+      - sdk: ApplicationServices.framework
+      - sdk: AppKit.framework

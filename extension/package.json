@@ -1,0 +1,32 @@
+{
+  "name": "namaste-focus",
+  "displayName": "Namaste Focus",
+  "description": "Companion extension for the Namaste macOS app. Lets Namaste focus a specific integrated terminal by its shell PID when you click a Claude Code notification.",
+  "version": "0.1.0",
+  "publisher": "arunchaitanya",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "namasteFocus.status",
+        "title": "Namaste Focus: Show Status"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package --out namaste-focus.vsix"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "^1.80.0",
+    "typescript": "^5.3.0",
+    "@vscode/vsce": "^3.0.0"
+  }
+}

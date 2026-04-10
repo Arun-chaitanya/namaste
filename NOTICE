@@ -1,0 +1,17 @@
+Namaste
+Copyright 2026 Arun Chaitanya
+
+This product includes software developed as a reference from:
+
+  Claude Island
+  Copyright 2025 Farouq Aldori
+  https://github.com/farouqaldori/claude-island
+  Licensed under the Apache License, Version 2.0.
+
+Specifically, the idempotent-merge approach for patching
+~/.claude/settings.json in HookInstaller.swift is adapted from claude-island's
+ClaudeIsland/Services/Hooks/HookInstaller.swift. The Namaste implementation
+is a rewrite, but the structural approach is theirs and is credited here.
+
+All other code is original. Namaste is released under the Apache License,
+Version 2.0 — see LICENSE.
