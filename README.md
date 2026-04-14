@@ -42,41 +42,56 @@ The **shell PID** is the bridge: the hook captures it, the Swift app
 forwards it to the extension, the extension finds the matching terminal
 and focuses it.
 
-## Requirements
-
-- macOS 15.0+ (Sequoia or newer)
-- Xcode 16+
-- Node.js 20+ and npm (to build the extension)
-- Claude Code CLI (with hooks support)
-- `xcodegen` (`brew install xcodegen`) — regenerates the Xcode project
-  from `project.yml`
-- Cursor or VS Code with the `cursor` / `code` shell command installed
-  (Command Palette → "Shell Command: Install 'cursor' command in PATH")
-
-## Build
-
-### The Swift app
+## Install (one command)
 
 ```bash
+git clone https://github.com/Arun-chaitanya/namaste.git
+cd namaste
+bash install.sh
+```
+
+That's it. `install.sh` builds the Swift app, copies it to
+`/Applications/`, launches it (which patches
+`~/.claude/settings.json` with the right hooks), then builds and
+installs the companion extension into Cursor *and* VS Code if either
+is present. Re-runnable — pull changes, run again.
+
+After install, **restart every open Cursor / VS Code window once** so
+each one loads its own extension instance. After that one restart,
+everything reconnects automatically on future launches.
+
+### Requirements
+
+- macOS 15.0+ (Sequoia or newer)
+- Xcode 16+ (for `xcodebuild`)
+- Node.js 20+ and npm
+- Claude Code CLI (with hooks support)
+- Cursor and/or VS Code with the `cursor` / `code` shell command in PATH
+  (Command Palette → "Shell Command: Install 'cursor' command in PATH")
+- Optional: `xcodegen` (`brew install xcodegen`) — regenerates
+  `Namaste.xcodeproj` from `project.yml`
+
+### Manual build (if you'd rather do it by hand)
+
+<details>
+<summary>Swift app + extension, step by step</summary>
+
+```bash
+# Swift app
 xcodegen                                          # generates Namaste.xcodeproj
 xcodebuild -scheme Namaste -configuration Debug build
 cp -R ~/Library/Developer/Xcode/DerivedData/Namaste-*/Build/Products/Debug/Namaste.app /Applications/
 open /Applications/Namaste.app
-```
 
-### The companion extension
-
-```bash
+# Extension
 cd extension
 npm install
 npm run compile
 npx vsce package --out namaste-focus.vsix
-cursor --install-extension namaste-focus.vsix       # or `code --install-extension ...`
+cursor --install-extension namaste-focus.vsix    # or `code --install-extension ...`
 ```
 
-After installing the extension, **restart Cursor** so each window loads
-its own extension instance. You'll need to do this once; after that
-everything reconnects on every Cursor launch automatically.
+</details>
 
 ## First launch
 
