@@ -90,6 +90,7 @@ if command -v xcodegen >/dev/null 2>&1; then
 fi
 
 BUILD_DIR="$REPO_ROOT/build"
+mkdir -p "$BUILD_DIR"
 xcodebuild \
   -project Namaste.xcodeproj \
   -scheme Namaste \
