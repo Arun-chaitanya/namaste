@@ -76,24 +76,49 @@ enum HookInstaller {
         var json = readSettings() ?? [:]
         var hooks = json["hooks"] as? [String: Any] ?? [:]
 
-        // Stop and Notification both take a bare hook entry (no matcher).
-        let entry: [[String: Any]] = [
-            ["hooks": [["type": "command", "command": hookCommand]]]
-        ]
-
         for event in ["Stop", "Notification"] {
+            let desiredEntry = desiredEntry(forEvent: event)
             if var existing = hooks[event] as? [[String: Any]] {
-                if !containsOurHook(existing) {
-                    existing.append(contentsOf: entry)
-                    hooks[event] = existing
+                // Drop any prior version of our hook so we can re-add with the
+                // current shape (e.g., upgrading older bare Notification entries
+                // to ones with a permission_prompt matcher).
+                existing.removeAll { entry in
+                    guard let entryHooks = entry["hooks"] as? [[String: Any]] else { return false }
+                    return entryHooks.contains { cmd in
+                        (cmd["command"] as? String ?? "").contains(scriptName)
+                    }
                 }
+                existing.append(desiredEntry)
+                hooks[event] = existing
             } else {
-                hooks[event] = entry
+                hooks[event] = [desiredEntry]
             }
         }
 
         json["hooks"] = hooks
         writeSettings(json)
+    }
+
+    /// Returns the hook entry we want registered for a given Claude Code event.
+    ///
+    /// - Stop: fires on every end-of-turn. No matcher — we want them all.
+    /// - Notification: Claude Code fires these for several `notification_type`s:
+    ///     * `permission_prompt` — real "Allow tool X?" prompts (we want these)
+    ///     * `idle_prompt` — the hardcoded 60s "Claude is waiting" reminder (noisy)
+    ///     * `auth_success`, `elicitation_dialog` — unrelated
+    ///   We scope to `permission_prompt` via the matcher so the script only
+    ///   runs for the one we care about.
+    private static func desiredEntry(forEvent event: String) -> [String: Any] {
+        let hookBlock: [String: Any] = ["type": "command", "command": hookCommand]
+        switch event {
+        case "Notification":
+            return [
+                "matcher": "permission_prompt",
+                "hooks": [hookBlock]
+            ]
+        default:
+            return ["hooks": [hookBlock]]
+        }
     }
 
     private static func stripFromSettings() {
@@ -123,18 +148,6 @@ enum HookInstaller {
             json["hooks"] = hooks
         }
         writeSettings(json)
-    }
-
-    private static func containsOurHook(_ entries: [[String: Any]]) -> Bool {
-        for entry in entries {
-            guard let entryHooks = entry["hooks"] as? [[String: Any]] else { continue }
-            for hook in entryHooks {
-                if let cmd = hook["command"] as? String, cmd.contains(scriptName) {
-                    return true
-                }
-            }
-        }
-        return false
     }
 
     private static func readSettings() -> [String: Any]? {

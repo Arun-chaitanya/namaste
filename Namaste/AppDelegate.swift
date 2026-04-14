@@ -96,6 +96,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     // MARK: - Hook events
 
     private func handleHookEvent(_ event: HookEvent) {
+        // Notification-event filtering happens at the hook layer: we only
+        // register the Notification hook for `permission_prompt` via the
+        // matcher in HookInstaller, so idle_prompt reminders never reach us.
         DispatchQueue.main.async {
             Notifier.shared.show(event)
         }
